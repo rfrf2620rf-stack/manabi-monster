@@ -1,0 +1,166 @@
+// アプリが しゃべる ことばを ここに ぜんぶ まとめる。
+// tools/make-voices.mjs がこの一覧から VOICEVOX の音声ファイルを作る。
+// 新しいセリフを足したら、L に足して allLines() にも並べ、make-voices をもう一度うごかす。
+// （音声ファイルがない言葉は、タブレットの読み上げで しゃべる）
+import { PRAISE, PARTNER_LINES } from './config.js';
+import { PARTNERS, WILD, AREAS } from './data/monsters.js';
+import { LIST as HIRAGANA, WORDS } from './data/hiragana.js';
+import { KANJI } from './data/kanji.js';
+import { CLOCK_LINES } from './anime/clock-script.js';
+
+// ひらがな → カタカナ（1 文字だけのとき 助詞と まちがえて よまないように）
+export const kata = (s) => s.replace(/[ぁ-ゖ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+
+// かきじゅんを かぞえる こえ（1 年生の 漢字は 12 画まで）
+export const COUNT = ['いち', 'に', 'さん', 'し', 'ご', 'ろく', 'しち', 'はち', 'く', 'じゅう', 'じゅういち', 'じゅうに'];
+
+export const L = {
+  // けいさん
+  mathQ: (a, op, b) => `${a} ${op === '+' ? 'たす' : 'ひく'} ${b} は？`,
+  answer: (x) => `${x}！`,
+  whichOne: 'どれに する？',
+  // ひらがな・かんじ
+  kanaTrace: (c, word) => `${c}。 ${word}の ${c}`,
+  kanaQ: (c) => `${c}。 ${c} は どれかな？`,
+  yomi: (y) => y,
+  hanamaru: 'はなまる！',
+  stepFade: 'つぎは うすい じで かいてみよう！',
+  stepWrite: 'つぎは みないで かいてみよう！',
+  wroteIt: 'みないで かけたね！ すごい！',
+  watchOrder: 'かきじゅんを よく みてね',
+  count: (n) => COUNT[n - 1],
+  kanaWriteQ: (c) => `${c}。 ${c}を かいてね`,
+  kanjiWriteQ: (y) => `${y}。 ${y}の かんじを かいてね`,
+  // クイズの おわり
+  roundPerfect: 'ぜんもん せいかい！ すごいね！',
+  roundScore: (n) => `ほしが ${n}こ。よく がんばったね！`,
+  // あいぼう
+  welcome: (name) => `よろしくね、${name}！ いっしょに ぼうけんしよう！`,
+  starterPick: (type, name) => `${type}の モンスター、${name}！`,
+  levelUpName: (name) => `${name}は`,
+  levelUpLv: (lv) => `レベル ${lv}に なった！`,
+  evolveStart: (name) => `おや？ ${name}の ようすが…！`,
+  evolveDone: (a, b) => `おめでとう！ ${a}は ${b}に しんかした！`,
+  evolveHint: (lv) => `レベル ${lv}に なると しんか するかも…！`,
+  finalForm: 'さいごの すがたに なったよ！ ありがとう！',
+  // ぼうけん
+  appear: (name, boss) => (boss ? `ボスの ${name}が あらわれた！` : `${name}が あらわれた！`),
+  defeat: (name) => `${name}を やっつけた！`,
+  capture: (name) => `${name}が なかまに なった！ ずかんに のったよ`,
+  nextArea: (area) => `つぎは ${area}！`,
+  allClear: 'ぜんぶの エリアを クリアしたよ！ すごい！',
+  // ずかん
+  zukanCount: (n) => `なかまは ${n}たい！`,
+  zukanEmpty: 'ぼうけんで なかまを ふやそう！',
+  // そのほか
+  videoDone: 'きょうの どうがは おしまい！ また あした みようね',
+  soundTest: 'おとの テストだよ。きこえるかな？',
+};
+
+// よみかたを かえたいもの（ひょうじ・キーは text、VOICEVOX には read を わたす）
+const READ = {
+  kanaTrace: (c, word) => `${kata(c)}。 ${word}の ${kata(c)}`,
+  kanaQ: (c) => `${kata(c)}。 ${kata(c)}は どれかな？`,
+  kanaWriteQ: (c) => `${kata(c)}。 ${kata(c)}を かいてね`,
+  kanjiWriteQ: (y) => `${kata(y)}。 ${kata(y)}の かんじを かいてね`,
+  single: (t) => kata(t),
+};
+
+// 音声ファイルを作る ことばの一覧：[{ text, read?, kana? }]
+//   read … VOICEVOX に わたす 文（よみかたを なおしたいとき）
+//   kana … VOICEVOX の かな表記で 直接 わたす（read でも なおらないとき）
+export function allLines() {
+  const out = [];
+  const add = (text, read) => out.push(read && read !== text ? { text, read } : { text });
+
+  // けいさん（math.js の LEVELS と 同じ はんい）
+  for (let a = 1; a <= 9; a++) for (let b = 1; b <= 10 - a; b++) add(L.mathQ(a, '+', b));              // add10
+  for (let a = 2; a <= 10; a++) for (let b = 1; b <= a - 1; b++) add(L.mathQ(a, '-', b));              // sub10
+  for (let a = 2; a <= 9; a++) for (let b = Math.max(2, 11 - a); b <= 9; b++) add(L.mathQ(a, '+', b)); // add20
+  for (let a = 11; a <= 18; a++) for (let b = a - 9; b <= 9; b++) add(L.mathQ(a, '-', b));            // sub20
+  for (let x = 0; x <= 20; x++) add(L.answer(x));
+  add(L.whichOne);
+
+  // ひらがな
+  for (const c of HIRAGANA) {
+    add(L.kanaTrace(c, WORDS[c][0]), READ.kanaTrace(c, WORDS[c][0]));
+    add(L.kanaQ(c), READ.kanaQ(c));
+    add(L.answer(c), READ.single(L.answer(c)));
+    add(L.kanaWriteQ(c), READ.kanaWriteQ(c));
+  }
+  // かんじ
+  for (const d of KANJI) {
+    // よみは カタカナで わたす（「はち」「はいる」の は が「わ」に ならないように）
+    add(L.yomi(d.y), READ.single(d.y));
+    add(L.answer(d.y), READ.single(L.answer(d.y)));
+    add(L.kanjiWriteQ(d.y), READ.kanjiWriteQ(d.y));
+  }
+  add(L.hanamaru);
+  add(L.stepFade);
+  add(L.stepWrite);
+  add(L.wroteIt);
+  add(L.watchOrder);
+  // アニメ動画
+  for (const l of CLOCK_LINES) add(l.text, l.read);
+  for (const c of COUNT) add(c, kata(c));   // 「はち」が「わち」に ならないように カタカナで
+
+  for (const p of PRAISE) add(p);
+  add(L.roundPerfect);
+  for (let n = 0; n <= 10; n++) add(L.roundScore(n));
+
+  // あいぼう
+  for (const line of PARTNERS) {
+    const names = line.stages.map((s) => s.name);
+    add(L.welcome(names[0]));
+    add(L.starterPick(line.type, names[0]));
+    names.forEach((n, i) => {
+      add(n);
+      add(L.levelUpName(n));
+      if (i < names.length - 1) {
+        add(L.evolveStart(n));
+        add(L.evolveDone(n, names[i + 1]));
+      }
+    });
+  }
+  for (let lv = 2; lv <= 50; lv++) add(L.levelUpLv(lv));
+  for (const t of PARTNER_LINES) add(t);
+  for (const lv of [5, 12]) add(L.evolveHint(lv));
+  add(L.finalForm);
+
+  // ぼうけん
+  for (const a of AREAS) {
+    add(L.nextArea(a.name));
+    a.foes.forEach((id, k) => {
+      const name = WILD[id].name;
+      add(name);
+      add(L.appear(name, k === a.foes.length - 1));
+      add(L.defeat(name));
+      add(L.capture(name));
+    });
+  }
+  add(L.allClear);
+
+  // ずかん・そのほか
+  for (let n = 1; n <= Object.keys(WILD).length; n++) add(L.zukanCount(n));
+  add(L.zukanEmpty);
+  add(L.videoDone);
+  add(L.soundTest);
+
+  // よみの なおし：「つぎは」は「ツギハ」と よまれるので「次は」で わたす
+  for (const l of out) {
+    const r = (l.read || l.text).replace(/つぎは/g, '次は');
+    if (r !== l.text) l.read = r;
+  }
+  // 「へ」だけは 助詞の「エ」と よまれるので、VOICEVOX の かな表記（' は アクセント）で わたす
+  const HE = {
+    [L.kanaTrace('へ', WORDS['へ'][0])]: "ヘ'、ヘ'ビノ、ヘ'",
+    [L.kanaQ('へ')]: "ヘ'、ヘ'ワ、ド'レカナ？",
+    [L.answer('へ')]: "ヘ'",
+    [L.kanaWriteQ('へ')]: "ヘ'、ヘ'オ、カイテネ'",
+  };
+  for (const l of out) if (HE[l.text]) l.kana = HE[l.text];
+
+  // かさなりを けす
+  const seen = new Set();
+  return out.filter((l) => (seen.has(l.text) ? false : seen.add(l.text)));
+}

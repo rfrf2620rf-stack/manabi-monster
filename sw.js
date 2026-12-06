@@ -4,8 +4,20 @@
 const CACHE = 'manabi-land-v1';
 const NO_CACHE_HOSTS = ['www.youtube-nocookie.com', 'www.youtube.com', 'youtube.com'];
 
+// 入れたときに files.json のファイルを全部しまっておく → ネットなしでも最初から全部動く。
+// 声は 1 つ失敗しても止めない（その声はつながったときに取り直す）。
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'index.html'])).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    let list = { app: ['./', 'index.html'], media: [] };
+    try { list = await (await fetch('files.json', { cache: 'no-store' })).json(); } catch {}
+    await c.addAll(list.app.map((u) => new Request(u, { cache: 'reload' })));
+    for (let i = 0; i < list.media.length; i += 20) {
+      await Promise.all(list.media.slice(i, i + 20).map((u) =>
+        caches.match(u).then((hit) => hit || c.add(u)).catch(() => {})));
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {

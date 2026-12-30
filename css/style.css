@@ -909,3 +909,82 @@ button:disabled { opacity: .35; cursor: default; }
 @media (orientation: landscape) and (min-width: 1100px) and (max-width: 1340px) {
   .module-card.wide { grid-column: span 2; }
 }
+
+/* ===== にほんちず ===== （カード・ボタンは ちきゅうぎの .globe-* / .gc-* を そのまま つかう） */
+.screen-body.jp-body { background: linear-gradient(#a5e0f7, #7ccbec); }
+.jp-host { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.jp-stage { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.jp-low { display: block; }
+.jp-crisp { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.jp-dim { position: absolute; inset: 0; background: #17305c; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.jp-dim.on { opacity: .42; }
+.jp-top { position: absolute; inset: 0; pointer-events: none; }
+.jp-pop { position: absolute; transform-origin: 50% 50%; pointer-events: none; }
+.jp-mon { position: absolute; left: -27px; top: -50px; width: 54px; height: 54px; transition: opacity .25s; }
+.jp-mon.off { opacity: 0; }
+.jp-mon div, .jp-mon svg, .jp-mon img { width: 100%; height: 100%; display: block; overflow: visible; }
+.jp-ball { position: absolute; width: 0; height: 0; pointer-events: none; transition: opacity .2s; }
+.jp-ball.off { opacity: 0; }
+.jp-ball-line { position: absolute; left: 0; top: -1.5px; height: 3px; background: #fff; transform-origin: 0 50%; }
+.jp-ball-in { position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; display: grid; place-items: center; background: #d9f4ff; border: 4px solid #fff; box-shadow: 0 3px 0 rgba(40, 90, 130, .35); }
+.jp-ball-in.got { border-color: #ffd23f; }
+.jp-ball b { position: absolute; left: 0; top: calc(var(--r) - 6px); translate: -50% 0; padding: 0 .6em; border-radius: 999px; background: #ff5fa2; color: #fff; line-height: 1.5; white-space: nowrap; }
+
+.jp-body .globe-hello { background: rgba(23, 60, 100, .78); }
+.jp-body .globe-zoom button { color: var(--theme); }
+.jp-body .globe-zoom { transition: opacity .2s; }
+.jp-body .globe-zoom.hide { opacity: 0; pointer-events: none; }
+.globe-meter em { font-style: normal; }
+.jp-card { box-shadow: 0 8px 0 rgba(20, 50, 90, .25); }
+.jp-card .gc-emoji { justify-content: center; font-size: clamp(44px, 9vmin, 80px); padding-top: 6px; }
+.jp-card .gc-stamp { left: auto; right: 10px; top: auto; bottom: 14px; }
+.jp-card.sado { background: linear-gradient(#fff0f7, #fff 45%); }
+.jp-kanji { color: var(--ink-soft); font-size: clamp(16px, 2.6vmin, 24px); line-height: 1; margin-bottom: 4px; }
+.jp-q-emoji { font-size: clamp(40px, 7vmin, 62px); line-height: 1; }
+
+.jp-cell .jp-shape { position: relative; width: 100%; height: clamp(72px, 11vmin, 100px); display: grid; place-items: center; }
+.jp-shape > span { position: absolute; inset: 0; }
+.jp-shape svg { width: 100%; height: 100%; display: block; }
+.jp-shape i { position: relative; font-style: normal; font-size: clamp(28px, 4.6vmin, 40px); }
+.jp-cell:not(.got) .jp-shape i { color: #a99cb5; font-size: 28px; }
+.jp-special { grid-template-columns: minmax(0, 220px); justify-content: center; }
+.jp-special .stamp-cell.got { background: linear-gradient(#fff3c9, #fff); }
+
+.jp-menu { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(220px, 42vw), 1fr)); width: min(100%, 1200px); margin: auto; }
+.jp-pz-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px 12px; border-radius: 26px; background: var(--paper); border: 5px solid var(--rc); box-shadow: 0 6px 0 color-mix(in srgb, var(--rc) 45%, transparent); }
+.jp-pz-card:active { transform: translateY(5px); box-shadow: none; }
+.jp-pz-map { width: 100%; height: clamp(90px, 20vmin, 170px); }
+.jp-pz-map svg { width: 100%; height: 100%; display: block; }
+.jp-pz-card b { font-size: clamp(20px, 3.4vmin, 30px); color: var(--rc); white-space: nowrap; }
+.jp-pz-card b.s { font-size: clamp(14px, 2.2vmin, 19px); line-height: 1.7; }
+.jp-pz-card small { color: var(--ink-soft); font-size: 16px; }
+.jp-pz-card i { position: absolute; right: 10px; top: 6px; font-style: normal; font-size: 32px; }
+.jp-board { position: absolute; left: 0; top: 0; bottom: 0; width: 68%; }
+.jp-tray { position: absolute; right: 14px; top: 14px; bottom: 14px; width: calc(32% - 20px); border-radius: 30px; background: rgba(255, 255, 255, .88); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 8px; }
+.jp-tray-name { font-size: clamp(24px, 4.6vmin, 40px); font-weight: 900; }
+.jp-tray-left { font-size: clamp(16px, 2.6vmin, 22px); color: var(--ink-soft); }
+.jp-hand { position: absolute; left: 0; top: 0; display: grid; place-items: center; touch-action: none; cursor: grab; will-change: transform; }
+.jp-piece, .jp-hole { display: block; pointer-events: none; }
+.jp-hole { position: absolute; }
+@media (orientation: portrait) {
+  .jp-board { width: 100%; bottom: auto; height: 68%; }
+  .jp-body .globe-zoom { top: auto; bottom: 120px; translate: none; }
+  .jp-tray { left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; height: calc(32% - 18px); }
+  .jp-card .gc-emoji { font-size: clamp(40px, 7vmin, 64px); }
+}
+@media (orientation: landscape) and (max-height: 640px) {
+  .jp-card .gc-emoji { font-size: 42px; padding-top: 0; }
+  .jp-kanji { font-size: 15px; }
+}
+/* 地図に かさならないように、よこ向きでは ボタンを 右下に たてに ならべる */
+@media (orientation: landscape) {
+  .jp-menu { grid-template-columns: repeat(4, 1fr); }
+  .jp-body .globe-tools { left: auto; right: 22px; flex-direction: column; align-items: stretch; }
+  .jp-body .globe-tools.hide { transform: translateX(120%); }
+  .jp-body .globe-hello { left: auto; right: 22px; translate: none; top: auto; bottom: 270px; font-size: clamp(16px, 2.5vmin, 22px); padding: 9px 18px; }
+}
+@media (orientation: landscape) and (max-height: 640px) {
+  .jp-body .globe-tools { gap: 9px; bottom: 12px; }
+  .jp-body .gbtn { min-height: 52px; padding: 6px 16px; }
+  .jp-body .globe-hello { bottom: 200px; }
+}

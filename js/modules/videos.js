@@ -129,7 +129,6 @@ export default {
   title: 'どうが',
   icon: '📺',
   color: '#9b6bff',
-  wide: true,
   badge: (ctx) => {
     const left = leftSec(ctx);
     return left === Infinity ? null : left > 0 ? `あと ${Math.ceil(left / 60)}ぷん` : 'また あした';

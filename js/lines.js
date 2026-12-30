@@ -8,6 +8,7 @@ import { LIST as HIRAGANA, WORDS } from './data/hiragana.js';
 import { KANJI } from './data/kanji.js';
 import { CLOCK_LINES } from './anime/clock-script.js';
 import { COUNTRIES, REGIONS } from './data/countries.js';
+import { PLACES, REGIONS as CHIHO, officeOf } from './data/japan.js';
 
 // ひらがな → カタカナ（1 文字だけのとき 助詞と まちがえて よまないように）
 export const kata = (s) => s.replace(/[ぁ-ゖ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60));
@@ -63,6 +64,15 @@ export const L = {
   globeFlagQ: 'こっきは どれかな？',
   globeStamp: 'スタンプが たまったよ！ やったね！',
   globeRegion: (region) => `${region}を ぜんぶ みつけたよ！ すごい！`,
+  // にほんちず
+  japanHi: 'にほんちずだよ！ すきな ところを タッチしてね！',
+  japanCap: (office, city) => `${office}が あるのは、${city}！`,
+  japanSadoOf: 'にいがたけんの、とくべつな しまだよ。',
+  japanSado: 'とくべつな しまの、スタンプ ゲット！',
+  japanAll: '47の とどうふけんを、ぜんぶ みつけたよ！ にほんはかせだね！',
+  japanPuzzleHi: 'どの パズルに する？',
+  japanPuzzleGo: 'ピースを ゆびで はこんで、はめてね！',
+  japanPuzzleDone: 'パズル かんせい！ すごいね！',
   // そのほか
   videoDone: 'きょうの どうがは おしまい！ また あした みようね',
   soundTest: 'おとの テストだよ。きこえるかな？',
@@ -165,6 +175,21 @@ export function allLines() {
   add(L.globeHint, '光っている所を、よく見てね！');
   add(L.globeFlagQ, '国旗はどれかな？');
   add(L.globeStamp);
+
+  // にほんちず（けんの なまえ・プチじょうほうは data/japan.js）
+  add(L.japanHi, 'ニホン地図だよ！好きな所をタッチしてね！');
+  for (const c of PLACES) {
+    add(L.country(c.name), L.country(c.read));
+    if (c.cap) { const [kana, kanji] = officeOf(c.code); add(L.japanCap(kana, c.cap), L.japanCap(kanji, c.capKanji)); }
+    for (const f of c.facts) add(f.text, f.read);
+  }
+  for (const r of CHIHO) add(L.globeRegion(r.name), `${r.read}を、全部見つけたよ！すごい！`);
+  add(L.japanSadoOf, '新潟県の、特別な島だよ。');
+  add(L.japanSado, '特別な島の、スタンプゲット！');
+  add(L.japanAll, '47の都道府県を、全部見つけたよ！ニホン博士だね！');
+  add(L.japanPuzzleHi);
+  add(L.japanPuzzleGo, 'ピースを指で運んで、はめてね！');
+  add(L.japanPuzzleDone, 'パズル完成！すごいね！');
 
   // ずかん・そのほか
   for (let n = 1; n <= Object.keys(WILD).length; n++) add(L.zukanCount(n));

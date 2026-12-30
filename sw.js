@@ -1,4 +1,4 @@
-// ファイルの しるし（tools/make-filelist.mjs が 書く）：611bbe198f936eff
+// ファイルの しるし（tools/make-filelist.mjs が 書く）：0393b389f4ad6626
 // オフラインでも動くようにするための Service Worker。
 // 「ネットにつながっていれば最新、つながらなければ前回の保存」を返す方式なので、
 // アプリを書きかえても版番号を上げる必要はありません。
@@ -19,12 +19,13 @@ self.addEventListener('install', (e) => {
 });
 
 let filling = null;
+// 安い タブレットで 操作が もたつかないよう、いちどに 3 つまで
 async function fill() {
   const c = await caches.open(CACHE);
   const { media } = await readList();
   const have = new Set((await c.keys()).map((r) => r.url));
   const rest = media.filter((u) => !have.has(new URL(u, self.registration.scope).href));
-  await Promise.all(Array.from({ length: 24 }, async () => {
+  await Promise.all(Array.from({ length: 3 }, async () => {
     while (rest.length) await c.add(rest.shift()).catch(() => {});   // 1 つ失敗しても 止めない
   }));
 }

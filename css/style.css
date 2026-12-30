@@ -800,9 +800,8 @@ button:disabled { opacity: .35; cursor: default; }
 /* ===== ちきゅうぎ ===== */
 .screen-body.globe-body { position: relative; padding: 0; overflow: hidden; background: radial-gradient(circle at 50% 45%, #2b3f9c 0, #1a2268 45%, #0d1240 100%); }
 .globe-host { position: absolute; inset: 0; }
-.globe-gl, .globe-ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.globe-ov { touch-action: none; cursor: grab; }
-.globe-ov:active { cursor: grabbing; }
+.globe-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.globe-gl:active { cursor: grabbing; }
 .globe-meter { position: absolute; left: 16px; top: 14px; padding: 8px 18px; border-radius: 999px; background: rgba(255, 255, 255, .94); border: 3px solid #ffe08a; font-size: clamp(16px, 2.4vmin, 21px); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
 .globe-meter b { font-size: 1.3em; color: #e0a200; }
 .globe-meter span { color: var(--ink-soft); font-size: .85em; }
@@ -810,6 +809,7 @@ button:disabled { opacity: .35; cursor: default; }
 .globe-hello span { display: inline-block; margin-right: .3em; animation: swipe 1.6s ease-in-out infinite; }
 @keyframes swipe { 0%, 100% { transform: translateX(-8px) rotate(-12deg); } 50% { transform: translateX(8px) rotate(12deg); } }
 .globe-hello.hide { opacity: 0; }
+.globe-hello.hide span { animation: none; }
 .globe-tools { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; gap: 14px; pointer-events: none; transition: transform .35s, opacity .35s; }
 .globe-tools.hide { transform: translateY(150%); opacity: 0; }
 .gbtn { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 10px 22px; min-height: 64px; border-radius: 999px; color: #fff; font-size: clamp(18px, 2.7vmin, 25px); font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, .2); box-shadow: 0 6px 0 rgba(0, 0, 0, .3); border: 3px solid rgba(255, 255, 255, .75); }
@@ -849,6 +849,10 @@ button:disabled { opacity: .35; cursor: default; }
 .gc-btns .btn { min-height: 54px; font-size: clamp(16px, 2.4vmin, 20px); padding: 0 1em; }
 .gc-stamp { position: absolute; left: 10px; top: 14px; z-index: 1; padding: 8px 14px; border-radius: 14px; border: 4px solid #e5484d; color: #e5484d; background: rgba(255, 255, 255, .85); font-size: 16px; line-height: 1.15; text-align: center; transform: rotate(-14deg); animation: stamp-in .35s cubic-bezier(.3, 1.6, .5, 1) both; pointer-events: none; }
 .gc-stamp b { display: block; font-size: 20px; }
+/* 安い タブレット向け（globe3d.js の isLite）：重い かげと、ずっと つづく 動きを やめる */
+.lite .gc-flag { filter: none; }
+.lite .globe-card { box-shadow: 0 6px 0 rgba(0, 0, 0, .3); }
+.lite .gc-emoji span, .lite .globe-hello span { animation: none; }
 @keyframes stamp-in { from { transform: rotate(-30deg) scale(3); opacity: 0; } }
 
 .flag { display: inline-block; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 3px 8px rgba(0, 0, 0, .2); }

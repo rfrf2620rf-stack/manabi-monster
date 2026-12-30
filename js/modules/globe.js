@@ -33,16 +33,13 @@ function noGlobe(body, ctx) {
     ctx.h('button', { class: 'btn btn-main', onClick: () => ctx.go('globe/book', { replace: true }) }, '📖 スタンプちょう')));
 }
 
-// ひらひら ゆれる こっき
-function wavingFlag(canvas, img, alive) {
+// ひらひら ゆれる こっき。かるさ優先（still）のときは、なみうった形を 1 回だけ 描く
+function wavingFlag(canvas, img, alive, still) {
   const x = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height, pad = H * 0.1, N = 60;
+  const W = canvas.width, H = canvas.height, pad = H * 0.1, N = 55;
   const t0 = performance.now();
-  (function draw(now) {
-    if (!alive() || !canvas.isConnected) return;
-    requestAnimationFrame(draw);
-    if (!img.complete || !img.naturalWidth) return;
-    const t = (now - t0) / 1000;
+  let last = -99;
+  const paint = (t) => {
     x.clearRect(0, 0, W, H);
     const sw = img.naturalWidth / N, dw = W / N;
     for (let i = 0; i < N; i++) {
@@ -52,7 +49,18 @@ function wavingFlag(canvas, img, alive) {
       x.fillStyle = s > 0 ? `rgba(255,255,255,${s})` : `rgba(0,0,30,${-s})`;
       x.fillRect(i * dw, pad + y, dw + 1, H - pad * 2);
     }
-  })(t0);
+  };
+  const go = () => {
+    if (!alive()) return;
+    if (still) { paint(0.4); return; }
+    (function draw(now) {
+      if (!alive()) return;
+      requestAnimationFrame(draw);
+      if (now - last < 30) return;
+      last = now; paint((now - t0) / 1000);
+    })(performance.now());
+  };
+  img.decode().then(go, () => {});
 }
 
 // ================= たんけん =================
@@ -115,6 +123,7 @@ function explore(body, ctx, startAt) {
   }
 
   function card(c, first) {
+    body.classList.toggle('lite', far.isLite());
     const reg = regionOf(c.region);
     let k = 0;
     const text = h('p', { class: 'gc-fact' });
@@ -139,7 +148,7 @@ function explore(body, ctx, startAt) {
         c.hello ? h('button', { class: 'btn btn-sub small', onClick: () => { text.replaceChildren('「こんにちは」は ', h('b', {}, `${c.hello}！`)); jump(); ctx.speak(L.country(c.hello)); } }, '👋 あいさつ') : null,
         c.facts.length > 1 ? h('button', { class: 'btn btn-main small', onClick: () => { k = (k + 1) % c.facts.length; fact(false); } }, '💡 もっと！') : null));
     side.replaceChildren(el); side.classList.add('on');
-    if (!NO_FLAG.has(c.code)) wavingFlag(cv, far.flagImage(c.code), () => alive && open === c.code && el.isConnected);
+    if (!NO_FLAG.has(c.code)) wavingFlag(cv, far.flagImage(c.code), () => alive && open === c.code && el.isConnected, far.isLite());
 
     const tail = [];
     if (first) {
@@ -178,7 +187,7 @@ function explore(body, ctx, startAt) {
 
   engine().then((m) => {
     if (!alive) return;
-    far = m;
+    far = m; body.classList.toggle('lite', m.isLite());
     g = m.createGlobe(host, { onPick: show, onSea: () => { ctx.sound.pop(); if (open) close(); } });
     if (!g) return noGlobe(body, ctx);
     if (new URLSearchParams(location.search).has('debug')) window.__globe = g;

@@ -41,10 +41,10 @@ for (const g of topo.objects.countries.geometries) {
 }
 pre.arcs.forEach((arc, i) => {
   const d = small.get(i) ?? 999;
-  const boost = d < 1.5 ? 200 : d < 4 ? 25 : d < 9 ? 4 : 1;
+  const boost = d < 1.5 ? 200 : d < 4 ? 20 : d < 9 ? 3.5 : 1;
   for (const p of arc) if (p[2] !== Infinity) p[2] *= boost;
 });
-const slim = simplify(pre, 0.012);
+const slim = simplify(pre, 0.08)   /* 安い タブレットでも なめらかに 回るよう、ひかえめな 細かさ */;
 const feats = feature(slim, slim.objects.countries).features;
 
 // ---------- 国ごとに ポリゴンを あつめる ----------
@@ -89,8 +89,14 @@ for (const f of feats) {
 const disc = (lon, lat, r) => [Array.from({ length: 13 }, (_, i) => [lon + r * Math.cos(i / 12 * 2 * Math.PI), lat + r * Math.sin(i / 12 * 2 * Math.PI)])];
 if (!byCode.get('tv').length) byCode.get('tv').push(disc(179.2, -8.52, 0.12), disc(177.1, -7.2, 0.08), disc(178.7, -7.5, 0.08));
 
+// 大きな国の まわりの ごく小さな島は はぶく（見えないのに 重いだけ なので）。日本だけは ぜんぶ のこす
+for (const [c, polys] of byCode) {
+  const len = (p) => { const b = box(p[0]); return Math.max(b[2] - b[0], b[3] - b[1]); };
+  if (c !== 'jp' && Math.max(...polys.map(len)) > 6) byCode.set(c, polys.filter((p) => len(p) > 0.3));
+}
+
 // ---------- 三角形に わける ----------
-const MAX = 5;   // 1 辺の 長さ（度）。球に そわせるため 大きな三角形は 分ける
+const MAX = 6;   // 1 辺の 長さ（度）。球に そわせるため 大きな三角形は 分ける
 const Q = 160;   // 1 度を いくつに 刻むか（Int16）
 const span = (a, b) => Math.max(Math.abs(a[1] - b[1]), Math.abs(a[0] - b[0]) * Math.cos(Math.min(Math.abs(a[1]), Math.abs(b[1])) * Math.PI / 180));
 
@@ -181,13 +187,38 @@ parts.forEach((p, i) => {
   meta.push([p.code, p.vs.length, p.tri.length, p.edge.length, color[i], ...p.at, p.size]);
   p.vs.forEach((v) => V.push(...v)); T.push(...p.tri); E.push(...p.edge);
 });
+// さかいめの 線：となりどうしで 同じ線を 2 回 描かないよう 1 本に まとめ、ひとつづきの 列に する（65535 = くぎり）
+const L = [];
+{
+  const id = new Map(), adj = new Map(), key = (i) => V[i * 2] + ',' + V[i * 2 + 1];
+  const rep = (i) => { const k = key(i); if (!id.has(k)) id.set(k, i); return id.get(k); };
+  let v0 = 0, e0 = 0; const left = new Set();
+  for (const p of parts) {
+    for (let i = 0; i < p.edge.length; i += 2) {
+      const a = rep(p.edge[i] + v0), b = rep(p.edge[i + 1] + v0);
+      if (a === b || left.has(b + '_' + a) || left.has(a + '_' + b)) continue;
+      left.add(a + '_' + b);
+      for (const [m, n] of [[a, b], [b, a]]) { if (!adj.has(m)) adj.set(m, new Set()); adj.get(m).add(n); }
+    }
+    v0 += p.vs.length; e0 += p.edge.length;
+  }
+  const walk = (a) => {
+    const out = [a];
+    for (;;) { const b = adj.get(a)?.values().next().value; if (b === undefined) break; adj.get(a).delete(b); adj.get(b).delete(a); out.push(b); a = b; if (deg.get(a) !== 2) break; }
+    if (out.length > 1) L.push(...out, 65535);
+  };
+  const deg = new Map([...adj].map(([k, s]) => [k, s.size]));
+  for (const [k, n] of deg) if (n !== 2) for (let i = 0; i < n; i++) walk(k);
+  for (const k of deg.keys()) while (adj.get(k).size) walk(k);
+}
+if (V.length / 2 > 65000) throw new Error('点が 多すぎる: ' + V.length / 2);
 const b64 = (arr) => Buffer.from(arr.buffer).toString('base64');
 writeFileSync(join(APP, 'js/data/globe-mesh.js'),
   `// tools/make-globe.mjs が作ったファイル（手で書きかえない）。地図：Natural Earth（パブリックドメイン）\n`
   + `// META: [コード, 点の数, 三角形の番号の数, ふちの番号の数, 色, 経度, 緯度, 大きさ(度)]\n`
   + `export const Q = ${Q};\nexport const META = ${JSON.stringify(meta)};\n`
-  + `export const V64 = '${b64(Int16Array.from(V))}';\nexport const T64 = '${b64(Uint16Array.from(T))}';\nexport const E64 = '${b64(Uint16Array.from(E))}';\n`);
-console.log(`国・地域 ${parts.length}  点 ${V.length / 2}  三角形 ${T.length / 3}  ふち ${E.length / 2}  色 ${used}`);
+  + `export const V64 = '${b64(Int16Array.from(V))}';\nexport const T64 = '${b64(Uint16Array.from(T))}';\nexport const E64 = '${b64(Uint16Array.from(E))}';\nexport const L64 = '${b64(Uint16Array.from(L))}';\n`);
+console.log(`国・地域 ${parts.length}  点 ${V.length / 2}  三角形 ${T.length / 3}  ふち ${E.length / 2}  線 ${L.length}  色 ${used}`);
 
 // ---------- 国旗 ----------
 mkdirSync(join(APP, 'flags'), { recursive: true });

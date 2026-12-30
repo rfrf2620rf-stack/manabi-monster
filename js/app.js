@@ -157,7 +157,7 @@ function renderHome() {
       h('nav', { class: 'module-grid' },
         modules.map((m, i) =>
           h('button', {
-            class: 'module-card' + (i === 0 ? ' main' : ''), style: `--theme:${m.color}; --i:${i}`,
+            class: 'module-card' + (i === 0 ? ' main' : '') + (m.wide ? ' wide' : ''), style: `--theme:${m.color}; --i:${i}`,
             onClick: () => ctx.go(m.id),
           },
           h('span', { class: 'module-icon' }, m.icon),

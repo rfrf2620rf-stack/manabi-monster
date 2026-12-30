@@ -1,4 +1,5 @@
 // おうちの方の画面（かけ算の答えを入れると開く）
+import { COUNTRIES } from '../data/countries.js';
 import { allVideos, youtubeId } from './videos.js';
 import DEFAULT_VIDEOS from '../data/videos.js';
 import { LIST as HIRAGANA } from '../data/hiragana.js';
@@ -157,6 +158,7 @@ function settings(body, ctx) {
           h('li', {}, (() => { const p = partnerOf(state); return p ? `あいぼう：${p.name}（Lv ${p.lv}）　⭐ ${state.stars}` : `⭐ ${state.stars}`; })()),
           h('li', {}, `ぼうけん：${AREAS.filter((a) => (state.adventure.cleared[a.id] || 0) >= a.foes.length).length} / ${AREAS.length} エリア クリア　／　ずかん ${Object.keys(state.zukan).length} / ${Object.keys(WILD).length}`),
           h('li', {}, `ひらがな なぞり：${Object.keys(ctx.progress('hiragana').done || {}).length} / ${HIRAGANA.length}`),
+          h('li', {}, `ちきゅうぎ：${Object.keys(ctx.progress('globe').found || {}).length} / ${COUNTRIES.length} の 国・地域を みつけた`),
           h('li', {}, `漢字 なぞり：${Object.keys(ctx.progress('kanji').done || {}).length} / ${KANJI.length}`),
           h('li', {}, `けいさん：${mathPlays} 回`))),
       section(h, '🗑 リセット',

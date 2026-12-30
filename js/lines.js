@@ -7,6 +7,7 @@ import { PARTNERS, WILD, AREAS } from './data/monsters.js';
 import { LIST as HIRAGANA, WORDS } from './data/hiragana.js';
 import { KANJI } from './data/kanji.js';
 import { CLOCK_LINES } from './anime/clock-script.js';
+import { COUNTRIES, REGIONS } from './data/countries.js';
 
 // ひらがな → カタカナ（1 文字だけのとき 助詞と まちがえて よまないように）
 export const kata = (s) => s.replace(/[ぁ-ゖ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60));
@@ -52,6 +53,16 @@ export const L = {
   // ずかん
   zukanCount: (n) => `なかまは ${n}たい！`,
   zukanEmpty: 'ぼうけんで なかまを ふやそう！',
+  // ちきゅうぎ
+  globeHi: 'ちきゅうぎを くるくる まわして、くにを タッチしてね！',
+  country: (name) => `${name}！`,
+  globeSpin: 'どこに つくかな？',
+  globeWhere: 'どこに あるかな？',
+  globeThatIs: 'そこは',
+  globeHint: 'ひかっている ところを よく みてね！',
+  globeFlagQ: 'こっきは どれかな？',
+  globeStamp: 'スタンプが たまったよ！ やったね！',
+  globeRegion: (region) => `${region}を ぜんぶ みつけたよ！ すごい！`,
   // そのほか
   videoDone: 'きょうの どうがは おしまい！ また あした みようね',
   soundTest: 'おとの テストだよ。きこえるかな？',
@@ -139,6 +150,21 @@ export function allLines() {
     });
   }
   add(L.allClear);
+
+  // ちきゅうぎ（くにの なまえ・プチじょうほうは data/countries.js）
+  add(L.globeHi, '地球儀をくるくる回して、国をタッチしてね！');
+  for (const c of COUNTRIES) {
+    add(L.country(c.name), L.country(c.read));
+    if (c.hello) add(L.country(c.hello));
+    for (const f of c.facts) add(f.text, f.read);
+  }
+  for (const r of REGIONS) add(L.globeRegion(r.name));
+  add(L.globeSpin, 'どこに着くかな？');
+  add(L.globeWhere, 'どこにあるかな？');
+  add(L.globeThatIs);
+  add(L.globeHint, '光っている所を、よく見てね！');
+  add(L.globeFlagQ, '国旗はどれかな？');
+  add(L.globeStamp);
 
   // ずかん・そのほか
   for (let n = 1; n <= Object.keys(WILD).length; n++) add(L.zukanCount(n));

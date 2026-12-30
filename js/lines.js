@@ -8,6 +8,7 @@ import { LIST as HIRAGANA, WORDS } from './data/hiragana.js';
 import { KANJI } from './data/kanji.js';
 import { CLOCK_LINES } from './anime/clock-script.js';
 import { COUNTRIES, REGIONS } from './data/countries.js';
+import { WORLDS as TAKARA, DIRS } from './data/takara.js';
 import { PLACES, REGIONS as CHIHO, officeOf } from './data/japan.js';
 
 // ひらがな → カタカナ（1 文字だけのとき 助詞と まちがえて よまないように）
@@ -54,6 +55,25 @@ export const L = {
   // ずかん
   zukanCount: (n) => `なかまは ${n}たい！`,
   zukanEmpty: 'ぼうけんで なかまを ふやそう！',
+  // たからさがし
+  takaraHi: 'カードを ならべて、たからものを さがしに いこう！',
+  takaraLead: (lead) => lead,
+  takaraGo: 'たからばこまで いけるかな？',
+  takaraAll: 'ぜんぶ ひろってから、たからばこへ いこう！',
+  takaraLoop: 'なんどでも くりかえすよ。どの カードが いいかな？',
+  takaraDir: (d) => `${d}！`,
+  takaraJump: (d) => `${d}に ジャンプ！`,
+  takaraFull: 'カードが いっぱいだよ。いらない カードを けしてね',
+  takaraBonk: 'ゴツン！ ゆれている カードを かえてみよう！',
+  takaraLocked: 'とびらが しまっているよ。かぎを さがそう！',
+  takaraSplash: 'ドボン！ ゆれている カードを かえてみよう！',
+  takaraShort: 'あと すこし！ カードを たしてみよう！',
+  takaraLeft: 'まだ のこっているよ。ぜんぶ ひろってこよう！',
+  takaraRound: 'ぐるぐる まわっちゃった！ ほかの カードも ためしてみよう！',
+  takaraHint: 'あしあとの とおりに すすんでみよう！',
+  takaraFound: (name) => `${name}を みつけた！`,
+  takaraBest: 'いちばん みじかい みちだよ！ てんさい！',
+  takaraWorld: (name) => `${name}の たからを、ぜんぶ みつけたよ！ すごい！`,
   // ちきゅうぎ
   globeHi: 'ちきゅうぎを くるくる まわして、くにを タッチしてね！',
   country: (name) => `${name}！`,
@@ -162,6 +182,27 @@ export function allLines() {
   add(L.allClear);
 
   // ちきゅうぎ（くにの なまえ・プチじょうほうは data/countries.js）
+  // たからさがし
+  add(L.takaraHi, 'カードを並べて、たからものを探しに行こう！');
+  add(L.takaraGo, 'タカラバコまで、行けるかな？');
+  add(L.takaraAll, '全部拾ってから、宝箱へ行こう！');
+  add(L.takaraLoop, '何度でも繰り返すよ。どのカードがいいかな？');
+  add(L.takaraFull, 'カードがいっぱいだよ。いらないカードを消してね。');
+  add(L.takaraBonk, 'ごつん！揺れているカードを、変えてみよう！');
+  add(L.takaraLocked, '扉が閉まっているよ。鍵を探そう！');
+  add(L.takaraSplash, 'どぼん！揺れているカードを、変えてみよう！');
+  add(L.takaraShort, 'あと少し！カードを足してみよう！');
+  add(L.takaraLeft, 'まだ残っているよ。全部拾ってこよう！');
+  add(L.takaraRound, 'ぐるぐる回っちゃった！ほかのカードも、試してみよう！');
+  add(L.takaraHint, '足跡の通りに、進んでみよう！');
+  add(L.takaraBest, '一番短い道だよ！天才！');
+  for (const [, , d, r] of Object.values(DIRS)) { add(L.takaraDir(d), `${r}！`); add(L.takaraJump(d), `${r}にジャンプ！`); }
+  for (const w of TAKARA) {
+    add(L.takaraLead(w.lead), w.leadRead);
+    add(L.takaraWorld(w.name), `${w.read}の宝を、全部見つけたよ！すごい！`);
+    for (const s of w.stages) add(L.takaraFound(s.name), `${s.read}を、見つけた！`);
+  }
+
   add(L.globeHi, '地球儀をくるくる回して、国をタッチしてね！');
   for (const c of COUNTRIES) {
     add(L.country(c.name), L.country(c.read));

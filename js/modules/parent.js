@@ -1,6 +1,7 @@
 // おうちの方の画面（かけ算の答えを入れると開く）
 import { COUNTRIES } from '../data/countries.js';
 import { PREFS } from '../data/japan.js';
+import { ALL as TREASURES } from '../data/takara.js';
 import { allVideos, youtubeId } from './videos.js';
 import DEFAULT_VIDEOS from '../data/videos.js';
 import { LIST as HIRAGANA } from '../data/hiragana.js';
@@ -166,6 +167,7 @@ function settings(body, ctx) {
           h('li', {}, (() => { const p = partnerOf(state); return p ? `あいぼう：${p.name}（Lv ${p.lv}）　⭐ ${state.stars}` : `⭐ ${state.stars}`; })()),
           h('li', {}, `ぼうけん：${AREAS.filter((a) => (state.adventure.cleared[a.id] || 0) >= a.foes.length).length} / ${AREAS.length} エリア クリア　／　ずかん ${Object.keys(state.zukan).length} / ${Object.keys(WILD).length}`),
           h('li', {}, `ひらがな なぞり：${Object.keys(ctx.progress('hiragana').done || {}).length} / ${HIRAGANA.length}`),
+          h('li', {}, `たからさがし：${Object.keys(ctx.progress('takara').clear || {}).length} / ${TREASURES.length} 面 クリア（いちばん短い道 ${Object.keys(ctx.progress('takara').best || {}).length} 面）`),
           h('li', {}, `ちきゅうぎ：${Object.keys(ctx.progress('globe').found || {}).length} / ${COUNTRIES.length} の 国・地域を みつけた`),
           h('li', {}, (() => { const f = ctx.progress('japan').found || {}; return `にほんちず：${PREFS.filter((c) => f[c.code]).length} / ${PREFS.length} の 都道府県を みつけた${f.sado ? '（＋さどがしま）' : ''}`; })()),
           h('li', {}, `漢字 なぞり：${Object.keys(ctx.progress('kanji').done || {}).length} / ${KANJI.length}`),

@@ -344,7 +344,6 @@ export default {
   title: 'ちきゅうぎ',
   icon: '🌍',
   color: '#14a8c4',
-  wide: true,
   badge: (ctx) => `${Object.keys(ctx.progress('globe').found || {}).length} / ${COUNTRIES.length}`,
 
   mount(body, ctx, [mode, arg]) {

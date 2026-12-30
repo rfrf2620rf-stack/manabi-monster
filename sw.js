@@ -1,24 +1,37 @@
-// ファイルの しるし（tools/make-filelist.mjs が 書く）：2161495a94fa3145
+// ファイルの しるし（tools/make-filelist.mjs が 書く）：611bbe198f936eff
 // オフラインでも動くようにするための Service Worker。
 // 「ネットにつながっていれば最新、つながらなければ前回の保存」を返す方式なので、
 // アプリを書きかえても版番号を上げる必要はありません。
 const CACHE = 'manabi-land-v1';
 const NO_CACHE_HOSTS = ['www.youtube-nocookie.com', 'www.youtube.com', 'youtube.com'];
 
-// 入れたときに files.json のファイルを全部しまっておく → ネットなしでも最初から全部動く。
-// 声は 1 つ失敗しても止めない（その声はつながったときに取り直す）。
+// 入れたときに アプリ本体だけ しまう（すぐ 使えるように）。声・国旗は 数が多いので、
+// 画面から 'fill' と よばれるたびに、まだの分だけ 裏で しまう（とちゅうで 閉じても 次に つづきから）。
+const readList = async () => (await fetch('files.json', { cache: 'no-store' })).json();
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    let list = { app: ['./', 'index.html'], media: [] };
-    try { list = await (await fetch('files.json', { cache: 'no-store' })).json(); } catch {}
-    await c.addAll(list.app.map((u) => new Request(u, { cache: 'reload' })));
-    for (let i = 0; i < list.media.length; i += 20) {
-      await Promise.all(list.media.slice(i, i + 20).map((u) =>
-        caches.match(u).then((hit) => hit || c.add(u)).catch(() => {})));
-    }
+    let app = ['./', 'index.html'];
+    try { app = (await readList()).app; } catch {}
+    await c.addAll(app.map((u) => new Request(u, { cache: 'reload' })));
     await self.skipWaiting();
   })());
+});
+
+let filling = null;
+async function fill() {
+  const c = await caches.open(CACHE);
+  const { media } = await readList();
+  const have = new Set((await c.keys()).map((r) => r.url));
+  const rest = media.filter((u) => !have.has(new URL(u, self.registration.scope).href));
+  await Promise.all(Array.from({ length: 24 }, async () => {
+    while (rest.length) await c.add(rest.shift()).catch(() => {});   // 1 つ失敗しても 止めない
+  }));
+}
+self.addEventListener('message', (e) => {
+  if (e.data !== 'fill') return;
+  filling ??= fill().catch(() => {}).finally(() => { filling = null; });
+  e.waitUntil(filling);
 });
 
 self.addEventListener('activate', (e) => {

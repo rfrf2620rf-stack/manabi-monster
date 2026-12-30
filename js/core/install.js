@@ -17,7 +17,21 @@ export function initInstall() {
     navigator.serviceWorker.register('sw.js')
       .then(() => { swState = 'OK'; notify(); })
       .catch((e) => { swState = 'エラー：' + (e?.message || e); notify(); });
+    // 声・国旗を 裏で しまってもらう（最初の画面を じゃましないよう 少し待つ。新しい版に 入れかわったときも）
+    const fill = () => navigator.serviceWorker.ready.then((r) => r.active?.postMessage('fill')).catch(() => {});
+    setTimeout(fill, 1500);
+    navigator.serviceWorker.addEventListener('controllerchange', fill);
   }
+}
+
+// ネットなしで使うための ファイルが どれだけ しまえたか
+export async function offlineCount() {
+  try {
+    const { app, media } = await (await fetch('files.json')).json();
+    const have = new Set((await (await caches.open('manabi-land-v1')).keys()).map((r) => r.url));
+    const all = [...app, ...media];
+    return { all: all.length, got: all.filter((u) => have.has(new URL(u, document.baseURI).href)).length };
+  } catch { return null; }
 }
 
 export function installInfo() {

@@ -11,7 +11,7 @@ import { L } from '../lines.js';
 import { partnerOf } from '../core/partner.js';
 import { AREAS, WILD } from '../data/monsters.js';
 import { CREDIT as ORDER_CREDIT } from '../data/strokes.js';
-import { installInfo, promptInstall, onInstallChange } from '../core/install.js';
+import { installInfo, offlineCount, promptInstall, onInstallChange } from '../core/install.js';
 
 let unlockedUntil = 0;
 
@@ -94,6 +94,13 @@ function settings(body, ctx) {
 
   // 📲 タブレットに入れる（ホーム画面に アイコンを 出す）
   const instBox = h('div');
+  const saved = h('p', { class: 'p-note' }, 'ネットなしの用意：しらべています…');
+  (async function count() {
+    const n = await offlineCount();
+    if (!n) { saved.textContent = 'ネットなしの用意：しらべられませんでした'; return; }
+    saved.textContent = n.got >= n.all ? `✅ ネットなしの用意：できました（${n.all} ファイル）` : `⏳ ネットなしの用意：${n.got} / ${n.all} ファイル（アプリを開いている間に すすみます）`;
+    if (n.got < n.all) setTimeout(() => saved.isConnected && count(), 3000);
+  })();
   let offInstall = null;
   const renderInstall = () => {
     if (offInstall && !instBox.isConnected) { offInstall(); return; }   // 画面を はなれた
@@ -117,7 +124,7 @@ function settings(body, ctx) {
 
   body.append(
     h('div', { class: 'parent' },
-      section(h, '📲 タブレットに入れる', instBox),
+      section(h, '📲 タブレットに入れる', instBox, saved),
       section(h, '📺 動画',
         h('p', { class: 'p-note' }, '登録した動画だけが「どうが」に並びます。YouTube はおすすめ動画が出にくい設定（youtube-nocookie・rel=0）で埋め込みますが、終わりに同じチャンネルの動画が出ることはあります。'),
         h('div', { class: 'p-form' }, title, url, addBtn),

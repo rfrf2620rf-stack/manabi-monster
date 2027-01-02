@@ -9,6 +9,7 @@ import { KANJI } from './data/kanji.js';
 import { CLOCK_LINES } from './anime/clock-script.js';
 import { COUNTRIES, REGIONS } from './data/countries.js';
 import { WORLDS as TAKARA, DIRS } from './data/takara.js';
+import { WORLDS as KORO, NAMES as KORO_NAMES } from './data/koro.js';
 import { PLACES, REGIONS as CHIHO, officeOf } from './data/japan.js';
 
 // ひらがな → カタカナ（1 文字だけのとき 助詞と まちがえて よまないように）
@@ -74,6 +75,22 @@ export const L = {
   takaraFound: (name) => `${name}を みつけた！`,
   takaraBest: 'いちばん みじかい みちだよ！ てんさい！',
   takaraWorld: (name) => `${name}の たからを、ぜんぶ みつけたよ！ すごい！`,
+  // ころころ そうち
+  koroHi: 'さかと ばねを ならべて、ボールが ころがる そうちを つくろう！',
+  koroLead: (lead) => lead,
+  koroGo: 'ベルまで とどくかな？',
+  koroTurn: 'おいた ぶひんを トンと すると、むきが かわるよ！',
+  koroName: (name) => `${name}！`,
+  koroHere: 'そこには おけないよ',
+  koroFall: 'あっ、おちちゃった！ とおった みちを 見て、なおしてみよう！',
+  koroStop: 'とまっちゃった！ ぶひんを うごかしてみよう！',
+  koroLoop: 'ずっと はねているよ！ ばねの むきを かえてみよう！',
+  koroHint: 'うすく 見える ところに おいてみよう！',
+  koroWin: 'チリーン！ ベルが なったよ！',
+  koroStar: 'ほしも とれた！ やったね！',
+  koroFree: 'すきな ぶひんを ならべて、じぶんだけの そうちを つくろう！',
+  koroFreeWin: 'チリーン！ すごい そうちが できたね！',
+  koroWorld: (name) => `${name}を、ぜんぶ クリアしたよ！ すごい！`,
   // ちきゅうぎ
   globeHi: 'ちきゅうぎを くるくる まわして、くにを タッチしてね！',
   country: (name) => `${name}！`,
@@ -202,6 +219,22 @@ export function allLines() {
     add(L.takaraWorld(w.name), `${w.read}の宝を、全部見つけたよ！すごい！`);
     for (const s of w.stages) add(L.takaraFound(s.name), `${s.read}を、見つけた！`);
   }
+
+  // ころころ そうち
+  add(L.koroHi, '坂と、バネを並べて、ボールが転がる装置を作ろう！');
+  add(L.koroGo, 'ベルまで届くかな？');
+  add(L.koroTurn, '置いた部品をトンとすると、向きが変わるよ！');
+  add(L.koroHere, 'そこには置けないよ。');
+  add(L.koroFall, 'あっ、落ちちゃった！通った道を見て、直してみよう！');
+  add(L.koroStop, '止まっちゃった！部品を動かしてみよう！');
+  add(L.koroLoop, 'ずっと跳ねているよ！バネの向きを変えてみよう！');
+  add(L.koroHint, '薄く、見えるところに、置いてみよう！');
+  add(L.koroWin, 'チリーン！ベルが鳴ったよ！');
+  add(L.koroStar, '星も取れた！やったね！');
+  add(L.koroFree, '好きな部品を並べて、自分だけの装置を作ろう！');
+  add(L.koroFreeWin, 'チリーン！すごい装置ができたね！');
+  for (const [name, read] of Object.values(KORO_NAMES)) add(L.koroName(name), `${read}！`);
+  for (const w of KORO) { add(L.koroLead(w.lead), w.leadRead); add(L.koroWorld(w.name), `${w.read}を、全部クリアしたよ！すごい！`); }
 
   add(L.globeHi, '地球儀をくるくる回して、国をタッチしてね！');
   for (const c of COUNTRIES) {

@@ -81,3 +81,9 @@ export function whoosh(dur = 1.2) {
   s.start(t);
 }
 export const stamp = () => { tone(150, 0, 0.14, { type: 'square', vol: 0.12 }); tone(90, 0.02, 0.2, { vol: 0.25 }); [1047, 1319, 1568].forEach((f, i) => tone(f, 0.12 + i * 0.07, 0.22, { type: 'triangle', vol: 0.12 })); };
+
+// ころころ そうち：コツン・ビヨーン・カタ・チリーン
+export const knock = (v = 3) => tone(200 + Math.random() * 60, 0, 0.07, { type: 'triangle', vol: Math.min(0.22, 0.03 * v) });
+export function boing() { [260, 390, 585, 760].forEach((f, i) => tone(f, i * 0.045, 0.12, { type: 'triangle', vol: 0.16 })); }
+export const clack = () => tone(950 + Math.random() * 250, 0, 0.045, { type: 'square', vol: 0.05 });
+export const ding = () => { tone(1568, 0, 0.7, { vol: 0.16 }); tone(3136, 0, 0.4, { vol: 0.06 }); };
